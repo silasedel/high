@@ -3,19 +3,19 @@ import {makeWorld} from './world.js';import {Post} from './post.js';import {Bike
 import {Rig,dirtU} from './rig.js';import {Cam} from './camera.js';import {Particles} from './particles.js';import {Sound} from './audio.js';import {Input} from './input.js';import {Hud,Ui,fmt} from './hud.js';import {Bot} from './bot.js';import {fxU} from './dress.js';import {windU} from './veg.js';import {Replay} from './replay.js';
 import {clamp,sstep} from './noise.js';
 const NAMES=['Alpglühn','Eiskanal','Redline'];const canvas=document.getElementById('c');
-const store={get(k,d){try{const v=localStorage.getItem('ds2.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ds2.'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem('ds3.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ds3.'+k,JSON.stringify(v))}catch(e){}}};
 // new courses, new scores: keep the player's settings, drop every old result
-try{for(const k of Object.keys(localStorage))if(k.startsWith('ds.')){const n=k.slice(3);if(['fp','snd','q'].includes(n)&&localStorage.getItem('ds2.'+n)===null)localStorage.setItem('ds2.'+n,localStorage.getItem(k));localStorage.removeItem(k)}}catch(e){}
+try{for(const k of Object.keys(localStorage))if(k.startsWith('ds.')){const n=k.slice(3);if(['fp','snd','q'].includes(n)&&localStorage.getItem('ds3.'+n)===null)localStorage.setItem('ds3.'+n,localStorage.getItem(k));localStorage.removeItem(k)}}catch(e){}
 const R=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.toneMapping=THREE.NoToneMapping;R.outputColorSpace=THREE.LinearSRGBColorSpace;
 const P=new Post(R),cam=new Cam,hud=new Hud,ui=new Ui,snd=new Sound,score=new Score;cam.fp=store.get('fp',true);snd.vol=store.get('snd',1);
 const rec=new Replay,found=new Set([].concat(store.get('found',[])));let rp=null;
 const G=window.__game={rec,state:'load',W:null,b:null,rig:null,cam,score,snd,bot:null,P,R,q:1,fixed:0,stats:{ms:16},ts:1};
 let fx={red:0,des:0,fade:1,fadeT:0},crashT=0,idle=0,finishT=0,run=null,trav=0;
 // ---- resolution ----
-const Q={s:store.get('q',.85),acc:0,n:0,good:0,cap:1};
-function size(){const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2);const px=w*h*d*d,mx=3.7e6;const base=d*Math.min(1,Math.sqrt(mx/px));R.setPixelRatio(d);R.setSize(w,h,false);const k=(G.fixed||Q.s)*base*1.12;P.size(w*k,h*k);cam.c.aspect=w/h;G.pxh=h*k}
+const Q={s:1,acc:0,n:0,good:0,cap:1};
+function size(){const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2);const px=w*h*d*d,mx=8.4e6;const base=d*Math.min(1,Math.sqrt(mx/px));R.setPixelRatio(d);R.setSize(w,h,false);const k=(G.fixed||Q.s)*base*Math.max(1,Math.min(1.12,Math.sqrt(mx/(px*Math.min(1,mx/px)))));P.size(w*k,h*k);cam.c.aspect=w/h;G.pxh=h*k}
 addEventListener('resize',size);
-function adapt(dt){if(G.fixed||document.hidden)return;Q.acc+=dt;Q.n++;if(Q.acc<.7)return;const ms=Q.acc/Q.n*1000;G.stats.ms=ms;Q.acc=Q.n=0;if(ms>18.6&&Q.s>.5){Q.s=Math.max(.5,Q.s*(ms>26?.82:.92));Q.good=0;Q.back=(Q.back||0)+1;size()}else if(ms<17.4){Q.good++;if(Q.good>6*(1+(Q.back||0))&&Q.s<1){Q.s=Math.min(1,Q.s*1.06);Q.good=0;size()}}else Q.good=0;store.set('q',+Q.s.toFixed(3))}
+function adapt(dt){return;Q.acc+=dt;Q.n++;if(Q.acc<.7)return;const ms=Q.acc/Q.n*1000;G.stats.ms=ms;Q.acc=Q.n=0;if(ms>18.6&&Q.s>.5){Q.s=Math.max(.5,Q.s*(ms>26?.82:.92));Q.good=0;Q.back=(Q.back||0)+1;size()}else if(ms<17.4){Q.good++;if(Q.good>6*(1+(Q.back||0))&&Q.s<1){Q.s=Math.min(1,Q.s*1.06);Q.good=0;size()}}else Q.good=0;store.set('q',+Q.s.toFixed(3))}
 // ---- world ----
 let busy=false;const FX={kick:v=>{cam.shock=Math.max(cam.shock,Math.min(.5,v*22))}};
 async function setWorld(L,force){rp=null;rec.reset();if(G.W&&G.W.L===L&&!force)return;busy=true;ui.load(.02);await new Promise(r=>setTimeout(r,60));
