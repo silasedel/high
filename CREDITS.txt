@@ -1,0 +1,11 @@
+DEAD SAILOR - credits
+
+three.js (renderer, GLTFLoader, SkeletonUtils, BufferGeometryUtils) - MIT licence, three.js authors
+WebXR Input Profiles, generic hand model (base of the gloves) - MIT licence, Amazon / Immersive Web contributors
+Ground, rock, bark, wood and concrete textures, rock and plant scans, sky images - Poly Haven, CC0
+Distant mountains - Terrain Tiles on AWS (Mapzen / Tilezen Joerd; elevation data from SRTM, USGS 3DEP, EU-DEM and others)
+Barlow Condensed typeface - SIL Open Font License 1.1, The Barlow Project Authors
+Rider, spectators, train, helicopter, barn and other props, decals, graffiti and sound effects - generated or sourced with Higgsfield, finished in Blender
+Bike, terrain, trails, trees, grass and everything else - made for this game
+
+All brands and places in the game are fictional.
